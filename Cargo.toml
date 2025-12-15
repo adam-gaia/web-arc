@@ -1,0 +1,41 @@
+[workspace]
+members = ["crates/model", "crates/db", "crates/archive", "crates/simpleurl"]
+
+[package]
+name = "web-archive-server"
+description = "TODO"
+version = "0.1.0"
+edition = "2024"
+license = "MIT OR Apache-2.0"
+homepage = "TODO"
+repository = "TODO"
+include = ["src/**/*", "LICENSE-*", "README.md"]
+authors = ["Adam Gaia <git@agaia.dev"]
+
+
+[dependencies]
+web-archive-model = { path = "./crates/model" }
+web-archive-db = { path = "./crates/db" }
+web-archive = { path = "./crates/archive" }
+anyhow = "1.0.100"
+axum = { version = "0.8.7", features = ["macros"] }
+serde = { version = "1.0.228", features = ["derive"] }
+tokio = { version = "1.48.0", features = ["full"] }
+tracing = "0.1.43"
+tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
+tower-http = { version = "0.6.8", features = ["fs", "cors"] }
+sqlx = { version = "0.8.6", features = [
+  "runtime-tokio",
+  "tls-rustls",
+  "sqlite",
+  "macros",
+  "chrono",
+  "uuid",
+] }
+chrono = { version = "0.4.42", features = ["serde"] }
+directories = "6.0.0"
+urlencoding = "2.1.3"
+html-escape = "0.2.13"
+mime_guess = "2.0.5"
+tokio-util = { version = "0.7.17", features = ["full"] }
+askama = "0.14.0"

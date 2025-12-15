@@ -1,0 +1,31 @@
+{
+  "manifest_version": 2,
+  "name": "web-archive",
+  "version": "1.0",
+  "description": "Save the current page HTML",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "http://localhost:3000/*"
+  ],
+  "background": {
+    "scripts": [
+      "./extension/background.js"
+    ]
+  },
+  "browser_action": {
+    "default_title": "Archive page",
+    "default_popup": "./popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "./extension/content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

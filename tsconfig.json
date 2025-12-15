@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "target": "ES2017",
+    "module": "none",
+    "lib": [
+      "dom",
+      "es2017"
+    ],
+    "strict": true,
+    "noEmitOnError": true,
+    "outDir": "./dist"
+  },
+  "include": [
+    "extension/**/*.ts",
+    "bindings/**/*.d.ts"
+  ]
+}

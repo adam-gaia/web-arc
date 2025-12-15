@@ -1,0 +1,88 @@
+<!doctype html>
+<html>
+
+<head>
+  <meta charset="utf-8" />
+  <title>Archive Page</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 8px;
+      min-width: 260px;
+    }
+
+    label {
+      display: block;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    #url-display {
+      font-size: 0.8rem;
+      word-break: break-all;
+      color: #555;
+    }
+
+    #archive-button {
+      margin-top: 12px;
+      width: 100%;
+    }
+
+    #auto-timer-container {
+      margin-top: 10px;
+      font-size: 0.75rem;
+    }
+
+    #auto-timer-label {
+      margin-bottom: 4px;
+      color: #555555;
+    }
+
+    #auto-timer-bar-bg {
+      width: 100%;
+      height: 4px;
+      background-color: #dddddd;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    #auto-timer-bar {
+      width: 100%;
+      height: 100%;
+      background-color: #0078d4;
+      transform-origin: left center;
+    }
+  </style>
+</head>
+
+<body>
+  <label for="title-input">Title</label>
+  <input id="title-input" type="text" />
+
+  <label>URL</label>
+  <div id="url-display"></div>
+
+  <label for="tags-input">Tags (comma-separated)</label>
+  <input id="tags-input" type="text" placeholder="example, tag, another-tag" />
+
+  <label for="notes-input">Notes</label>
+  <input id="notes-input" type="text" placeholder="Notes..." />
+
+  <button id="archive-button">Archive this page</button>
+
+  <div id="auto-timer-container">
+    <div id="auto-timer-label">Auto send in 3 seconds…</div>
+    <div id="auto-timer-bar-bg">
+      <div id="auto-timer-bar"></div>
+    </div>
+  </div>
+
+  <script src="./extension/popup.js"></script>
+</body>
+
+</html>
