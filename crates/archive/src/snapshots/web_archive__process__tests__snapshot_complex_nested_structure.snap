@@ -1,0 +1,17 @@
+---
+source: crates/archive/src/process.rs
+expression: result
+---
+<html><head><title>Complex</title></head>
+        <body>
+            <nav><a href="http://localhost:3000/link-redirect?link=%2Fhome">Home</a><a href="http://localhost:3000/link-redirect?link=%2Fabout">About</a></nav>
+            <main>
+                <article>
+                    <h1>Title</h1>
+                    <p>Text with <a href="http://localhost:3000/link-redirect?link=https%3A%2F%2Fexternal.com">external link</a></p>
+                    
+                </article>
+            </main>
+            <footer><a href="http://localhost:3000/link-redirect?link=%2Fprivacy">Privacy</a></footer>
+        
+        </body></html>

@@ -2,7 +2,7 @@
 members = ["crates/model", "crates/db", "crates/archive", "crates/simpleurl"]
 
 [package]
-name = "web-archive-server"
+name = "web-arc-server"
 description = "TODO"
 version = "0.1.0"
 edition = "2024"
@@ -14,12 +14,13 @@ authors = ["Adam Gaia <git@agaia.dev"]
 
 
 [dependencies]
-web-archive-model = { path = "./crates/model" }
-web-archive-db = { path = "./crates/db" }
-web-archive = { path = "./crates/archive" }
+web-arc-model = { path = "./crates/model" }
+web-arc-db = { path = "./crates/db" }
+webarc = { path = "./crates/archive" }
 anyhow = "1.0.100"
 axum = { version = "0.8.7", features = ["macros"] }
 serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0"
 tokio = { version = "1.48.0", features = ["full"] }
 tracing = "0.1.43"
 tracing-subscriber = { version = "0.3.22", features = ["env-filter"] }
@@ -34,8 +35,14 @@ sqlx = { version = "0.8.6", features = [
 ] }
 chrono = { version = "0.4.42", features = ["serde"] }
 directories = "6.0.0"
+clap = { version = "4", features = ["derive"] }
 urlencoding = "2.1.3"
 html-escape = "0.2.13"
 mime_guess = "2.0.5"
 tokio-util = { version = "0.7.17", features = ["full"] }
 askama = "0.14.0"
+uuid = { version = "1.17", features = ["v4", "serde"] }
+
+[dev-dependencies]
+axum-test = "18"
+tempfile = "3"

@@ -57,6 +57,129 @@
       background-color: #0078d4;
       transform-origin: left center;
     }
+
+    #warning-message {
+      display: none;
+      background-color: #fff3cd;
+      border: 1px solid #ffc107;
+      color: #856404;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    #error-message {
+      display: none;
+      background-color: #f8d7da;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      padding: 8px;
+      border-radius: 4px;
+      margin-top: 8px;
+      font-size: 0.85rem;
+    }
+
+    .tags-wrapper {
+      position: relative;
+    }
+
+    #tags-autocomplete {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      background: white;
+      border: 1px solid #ccc;
+      border-top: none;
+      max-height: 150px;
+      overflow-y: auto;
+      z-index: 100;
+    }
+
+    .autocomplete-item {
+      padding: 6px 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .autocomplete-item:hover {
+      background-color: #f0f0f0;
+    }
+
+    select {
+      width: 100%;
+      box-sizing: border-box;
+      margin-top: 4px;
+    }
+
+    #archive-button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    #archive-button.reimport-mode {
+      background-color: #0066cc;
+      border-color: #0055aa;
+      color: white;
+    }
+
+    #archive-button.reimport-mode:hover {
+      background-color: #0055aa;
+    }
+
+    #success-message {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+
+    #success-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background-color: #22c55e;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+      animation: success-pop 0.3s ease-out;
+    }
+
+    #success-text {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #166534;
+    }
+
+    @keyframes success-pop {
+      0% {
+        transform: scale(0);
+        opacity: 0;
+      }
+      50% {
+        transform: scale(1.2);
+      }
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    #success-message.reimport #success-text {
+      color: #1e40af;
+    }
+
+    #success-message.reimport #success-icon {
+      background-color: #3b82f6;
+    }
   </style>
 </head>
 
@@ -67,8 +190,23 @@
   <label>URL</label>
   <div id="url-display"></div>
 
+  <div id="warning-message"></div>
+  <div id="error-message"></div>
+  <div id="success-message">
+    <div id="success-icon">✓</div>
+    <div id="success-text">Page archived!</div>
+  </div>
+
   <label for="tags-input">Tags (comma-separated)</label>
-  <input id="tags-input" type="text" placeholder="example, tag, another-tag" />
+  <div class="tags-wrapper">
+    <input id="tags-input" type="text" placeholder="example, tag, another-tag" autocomplete="off" />
+    <div id="tags-autocomplete"></div>
+  </div>
+
+  <label for="project-select">Project (optional)</label>
+  <select id="project-select">
+    <option value="">No project</option>
+  </select>
 
   <label for="notes-input">Notes</label>
   <input id="notes-input" type="text" placeholder="Notes..." />

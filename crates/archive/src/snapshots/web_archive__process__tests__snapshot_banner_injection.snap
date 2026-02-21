@@ -1,0 +1,5 @@
+---
+source: crates/archive/src/process.rs
+expression: result
+---
+<html><head><title>Test</title></head><body><div id="__web_archive_meta_banner"><div class="__web_archive-meta-inner"><div class="__web_archive-meta-row"><span class="__web_archive-meta-label">Saved:</span><span class="__web_archive-meta-value">2024-01-15 10:30:00 UTC</span></div></div><div class="__web_archive-meta-row"><span class="__web_archive-meta-label">Original URL:</span><a class="__web_archive-meta-link" href="http://localhost:3000/link-redirect?link=https%3A%2F%2Fexample.com%2Ftest">https://example.com/test</a></div></div><link rel="stylesheet" href="/tmp/test-archive/meta-banner.css" id="__web_archive_meta_css"><p>Content</p></body></html>

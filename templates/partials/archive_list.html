@@ -1,0 +1,43 @@
+{% if archives.is_empty() %}
+<p class="empty-state">No matching archives found</p>
+{% else %}
+<ul class="archive-list">
+  {% for archive in archives %}
+  <li class="archive-item" id="archive-sr-{{ archive.id }}">
+    <a href="/archive/{{ archive.path }}" class="archive-link">{{ archive.title }}</a>
+    {% if archive.snippet.is_some() %}
+    <div class="archive-snippet">{{ archive.snippet.as_ref().unwrap()|safe }}</div>
+    {% endif %}
+    <div class="archive-meta">{{ archive.saved_at }}</div>
+    <div class="archive-metadata">
+      {% if !archive.tags.is_empty() %}
+      <div class="archive-tags">
+        {% for tag in archive.tags %}
+        <a href="/?tags={{ tag }}" class="archive-tag">{{ tag }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if !archive.projects.is_empty() %}
+      <div class="archive-project-badges">
+        {% for project in archive.projects %}
+        <a href="/?project={{ project.id }}" class="project-badge">{{ project.name }}</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+      {% if archive.notes.is_some() %}
+      <span class="archive-notes" title="{{ archive.notes.as_ref().unwrap() }}">{{ archive.notes.as_ref().unwrap() }}</span>
+      {% endif %}
+    </div>
+    <div class="archive-actions">
+      <button class="btn-action btn-delete"
+              hx-post="/api/archive/{{ archive.id }}/delete"
+              hx-confirm="Are you sure you want to delete this archive?"
+              hx-target="#archive-sr-{{ archive.id }}"
+              hx-swap="outerHTML">
+        Remove
+      </button>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}

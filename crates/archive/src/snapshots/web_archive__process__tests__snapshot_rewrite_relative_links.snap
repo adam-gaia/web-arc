@@ -1,0 +1,5 @@
+---
+source: crates/archive/src/process.rs
+expression: result
+---
+<html><head></head><body><a href="http://localhost:3000/link-redirect?link=%2Fabout">About</a><a href="http://localhost:3000/link-redirect?link=.%2Fcontact">Contact</a></body></html>

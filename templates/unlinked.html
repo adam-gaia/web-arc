@@ -1,19 +1,159 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Page not archived</title>
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #0f1733;
+      --text: #e6e9f2;
+      --muted: #aab2cf;
+      --line: #263055;
+      --link: #8ab4ff;
+      --linkHover: #b7d0ff;
+      --warning: #f5a623;
+      --warningBg: rgba(245, 166, 35, 0.1);
+      --accent: #a78bfa;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .wrap {
+      max-width: 600px;
+      width: 100%;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    .icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      margin: 0 0 16px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .url {
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 20px 0;
+      word-break: break-all;
+      font-size: 13px;
+      color: var(--link);
+    }
+
+    .warning {
+      background: var(--warningBg);
+      border: 1px solid var(--warning);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin: 20px 0;
+      font-size: 12px;
+      color: var(--warning);
+    }
+
+    .btn {
+      display: inline-block;
+      background: transparent;
+      color: var(--link);
+      padding: 10px 20px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      margin: 8px 0 24px;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .btn:hover {
+      border-color: var(--link);
+      color: var(--linkHover);
+      text-decoration: none;
+    }
+
+    .secondary {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .secondary a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .secondary a:hover {
+      color: var(--linkHover);
+      text-decoration: underline;
+    }
+
+    .back-link {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+
+    .back-link a {
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .back-link a:hover {
+      color: var(--linkHover);
+      text-decoration: underline;
+    }
+  </style>
 </head>
 
 <body>
-  <h1>The page '{{ link }}' is not archived.</h1>
-  <p>
-    Click
-    <a href="{{ link }}">here</a>
-    to continue to the linked page.
-    Once there, you may save it to dismiss this message.
-  </p>
+  <div class="wrap">
+    <div class="icon">📄</div>
+    <h1>Page Not Archived</h1>
+
+    <p class="secondary">The following page has not been saved to your archive:</p>
+
+    <div class="url">{{ link }}</div>
+
+    <div class="warning">
+      ⚠️ You are about to leave the archive and visit an external page
+    </div>
+
+    <a href="{{ link }}" class="btn" rel="noopener noreferrer">
+      Continue to Original Page →
+    </a>
+
+    <p class="secondary">
+      Once there, you can use the browser extension to save it to your archive.
+    </p>
+
+    <div class="back-link">
+      <a href="/">← Back to Archive Home</a>
+    </div>
+  </div>
 </body>
 
 </html>

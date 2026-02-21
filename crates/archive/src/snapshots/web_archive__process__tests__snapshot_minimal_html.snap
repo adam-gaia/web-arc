@@ -1,0 +1,5 @@
+---
+source: crates/archive/src/process.rs
+expression: result
+---
+<html><head></head><body><p>Just a paragraph</p></body></html>

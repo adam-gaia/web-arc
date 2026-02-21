@@ -26,10 +26,10 @@ use tokio_util::io::ReaderStream;
 use tower_http::cors::{Any, CorsLayer};
 use tracing::{debug, error, info};
 use tracing_subscriber::{EnvFilter, fmt, prelude::*};
-use web_archive::WebArchive;
-use web_archive_model::{ArchiveJob, ArchiveRequest, WebArchiveSettings};
+use web_arc_model::{ArchiveJob, ArchiveRequest, WebArcSettings};
+use webarc::WebArc;
 
-async fn process_job(job: ArchiveJob, archive: &WebArchive) -> anyhow::Result<()> {
+async fn process_job(job: ArchiveJob, archive: &WebArc) -> anyhow::Result<()> {
     let url = job.req.metadata.url.clone();
     info!("Processing archive job for url '{url}'");
 
@@ -42,7 +42,7 @@ async fn process_job(job: ArchiveJob, archive: &WebArchive) -> anyhow::Result<()
     Ok(())
 }
 
-pub async fn job_processor(mut job_rx: mpsc::Receiver<ArchiveJob>, archive: WebArchive) {
+pub async fn job_processor(mut job_rx: mpsc::Receiver<ArchiveJob>, archive: WebArc) {
     info!("job processor started");
 
     while let Some(job) = job_rx.recv().await {

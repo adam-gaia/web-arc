@@ -1,8 +1,12 @@
 {
   "manifest_version": 2,
-  "name": "web-archive",
+  "name": "web-arc",
   "version": "1.0",
   "description": "Save the current page HTML",
+  "icons": {
+    "48": "extension/icons/icon.svg",
+    "96": "extension/icons/icon.svg"
+  },
   "permissions": [
     "activeTab",
     "tabs",
@@ -15,7 +19,11 @@
   },
   "browser_action": {
     "default_title": "Archive page",
-    "default_popup": "./popup.html"
+    "default_popup": "./popup.html",
+    "default_icon": {
+      "16": "extension/icons/icon.svg",
+      "32": "extension/icons/icon.svg"
+    }
   },
   "content_scripts": [
     {

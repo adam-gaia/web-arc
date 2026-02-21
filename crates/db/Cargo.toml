@@ -1,10 +1,10 @@
 [package]
-name = "web-archive-db"
+name = "web-arc-db"
 version = "0.1.0"
 edition = "2024"
 
 [dependencies]
-web-archive-model = { path = "../model" }
+web-arc-model = { path = "../model" }
 chrono = { version = "0.4.42", features = ["serde"] }
 serde = { version = "1.0.228", features = ["derive"] }
 sqlx = { version = "0.8.6", features = [
@@ -16,8 +16,13 @@ sqlx = { version = "0.8.6", features = [
   "uuid",
 ] }
 uuid = { version = "1.19.0", features = [
+  "v4",
   "v7",
   "fast-rng",
   "serde",
   "rng-rand",
 ] }
+anyhow = "1.0.100"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }

@@ -1,0 +1,6 @@
+---
+source: crates/archive/src/process.rs
+assertion_line: 193
+expression: result
+---
+<html><head></head><body></body></html>

@@ -1,0 +1,6 @@
+---
+source: crates/archive/src/process.rs
+assertion_line: 161
+expression: result
+---
+<html><head></head><body><a href="http://localhost:3000/link-redirect?link=https%3A%2F%2Fexample.com%2Fsearch%3Fq%3Dfoo%26bar%3Dbaz">Search</a></body></html>

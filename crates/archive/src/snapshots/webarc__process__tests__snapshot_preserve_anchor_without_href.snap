@@ -1,0 +1,6 @@
+---
+source: crates/archive/src/process.rs
+assertion_line: 168
+expression: result
+---
+<html><head></head><body><a name="section1">Anchor</a></body></html>

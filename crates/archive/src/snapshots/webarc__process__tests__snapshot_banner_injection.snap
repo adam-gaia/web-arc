@@ -1,0 +1,451 @@
+---
+source: crates/archive/src/process.rs
+assertion_line: 1013
+expression: result
+---
+<html><head><title>[Archived] Test</title><style id="__web_arc_host_style">
+#__web_arc_banner_host {
+  /* Reset all inherited styles */
+  all: initial !important;
+  display: block !important;
+  position: relative !important;
+  z-index: 2147483647 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  /* Prevent any inherited filters from affecting the banner */
+  filter: none !important;
+  -webkit-filter: none !important;
+  /* Reset any color scheme inversions */
+  color-scheme: light !important;
+  /* Prevent mix-blend-mode issues */
+  mix-blend-mode: normal !important;
+  isolation: isolate !important;
+  /* Reset transforms that could cause issues */
+  transform: none !important;
+  /* Ensure visibility */
+  opacity: 1 !important;
+  visibility: visible !important;
+  /* Reset background in case inherited */
+  background: transparent !important;
+}
+</style><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c3aed'%3E%3Cpath d='M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5v-2h14v2zm0-4H5v-2h14v2z'/%3E%3C/svg%3E" type="image/svg+xml"></head><body><div id="__web_arc_banner_host"></div>
+<script data-webarc-keep="">
+(function() {
+  var host = document.getElementById('__web_arc_banner_host');
+  if (!host) return;
+
+  // Detect and counter page-level CSS inversions that could affect the banner
+  function hasInversion(el) {
+    if (!el) return false;
+    var style = window.getComputedStyle(el);
+    var filter = style.filter || style.webkitFilter || '';
+    return filter.includes('invert');
+  }
+
+  // Check for DarkReader or page-level inversions
+  var hasDarkReader = document.querySelector('meta[name="darkreader"]') !== null ||
+                       document.querySelector('style.darkreader') !== null;
+
+  if (hasDarkReader) {
+    host.style.setProperty('filter', 'none', 'important');
+  }
+
+  // Counter page-level inversion if detected
+  if (hasInversion(document.documentElement) || hasInversion(document.body)) {
+    host.style.setProperty('filter', 'invert(1)', 'important');
+  }
+
+  var shadow = host.attachShadow({ mode: 'closed' });
+  shadow.innerHTML = `<style>:host {
+  all: initial;
+  display: block;
+  /* Explicit color scheme to prevent OS dark mode interference */
+  color-scheme: light;
+}
+.banner {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  /* Use explicit RGB colors to prevent any color manipulation */
+  background: linear-gradient(to bottom, rgb(30, 27, 75) 0%, rgb(49, 46, 129) 100%);
+  border-top: 4px solid rgb(124, 58, 237);
+  border-bottom: 2px solid rgb(76, 29, 149);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgb(224, 231, 255);
+  box-sizing: border-box;
+  /* Ensure no filter inheritance */
+  filter: none;
+  -webkit-filter: none;
+}
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+/* Top bar with home, breadcrumbs, actions */
+.top-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 1rem;
+  background: rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(124, 58, 237, 0.3);
+}
+.home-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  background: rgba(124, 58, 237, 0.25);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  border-radius: 4px;
+  color: #c4b5fd;
+  text-decoration: none;
+  transition: all 0.15s ease;
+}
+.home-btn:hover {
+  background: rgba(124, 58, 237, 0.4);
+  border-color: rgba(124, 58, 237, 0.6);
+  color: #e0e7ff;
+}
+.breadcrumbs {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0;
+  font-size: 12px;
+  color: #a5b4fc;
+}
+.breadcrumb-sep {
+  color: #6366f1;
+  margin: 0 0.25rem;
+}
+.breadcrumb-link {
+  color: #93c5fd;
+  text-decoration: none;
+  transition: color 0.15s;
+}
+.breadcrumb-link:hover {
+  color: #bfdbfe;
+  text-decoration: underline;
+}
+.breadcrumb-current {
+  color: #e0e7ff;
+  font-weight: 500;
+}
+.top-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.action-btn {
+  padding: 0.3rem 0.6rem;
+  font-size: 11px;
+  font-family: inherit;
+  text-decoration: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.reimport-btn {
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+}
+.reimport-btn:hover {
+  background: rgba(59, 130, 246, 0.35);
+  border-color: rgba(59, 130, 246, 0.6);
+  color: #bfdbfe;
+}
+/* Main content area */
+.inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(124, 58, 237, 0.3);
+  border: 1px solid #7c3aed;
+  border-radius: 4px;
+  padding: 0.25rem 0.6rem;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #c4b5fd;
+}
+.badge svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+}
+.label {
+  font-weight: 600;
+  color: #a5b4fc;
+  font-size: 12px;
+}
+.value {
+  color: #e0e7ff;
+}
+.link {
+  color: #93c5fd;
+  text-decoration: none;
+  word-break: break-all;
+  transition: color 0.15s;
+}
+.link:hover {
+  color: #bfdbfe;
+  text-decoration: underline;
+}
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.tag-badge {
+  display: inline-block;
+  background: rgba(124, 58, 237, 0.25);
+  border: 1px solid rgba(124, 58, 237, 0.5);
+  border-radius: 3px;
+  padding: 0.15rem 0.4rem;
+  font-size: 11px;
+  color: #c4b5fd;
+}
+.notes-row {
+  max-width: 400px;
+}
+.notes-text {
+  color: #a5b4fc;
+  font-size: 12px;
+  font-style: italic;
+}
+.edit-btn {
+  margin-left: auto;
+  padding: 0.3rem 0.7rem;
+  font-size: 11px;
+  font-family: inherit;
+  background: rgba(124, 58, 237, 0.2);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  border-radius: 4px;
+  color: #c4b5fd;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.edit-btn:hover {
+  background: rgba(124, 58, 237, 0.35);
+  border-color: rgba(124, 58, 237, 0.6);
+}
+/* Inline edit panel */
+.edit-panel {
+  background: rgba(0, 0, 0, 0.25);
+  border-top: 1px solid rgba(124, 58, 237, 0.3);
+  padding: 0.75rem 1rem;
+}
+.edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.75rem;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.edit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.edit-field label {
+  font-size: 10px;
+  font-weight: 600;
+  color: #a5b4fc;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.edit-field input {
+  padding: 0.4rem 0.6rem;
+  font-family: inherit;
+  font-size: 12px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid rgba(124, 58, 237, 0.3);
+  border-radius: 4px;
+  color: #e0e7ff;
+  outline: none;
+  transition: border-color 0.15s;
+  min-width: 150px;
+}
+.edit-field input:focus {
+  border-color: #7c3aed;
+}
+.edit-field input::placeholder {
+  color: #6366f1;
+  font-size: 11px;
+}
+.edit-field-notes {
+  flex: 1;
+  min-width: 200px;
+}
+.edit-field-notes input {
+  width: 100%;
+}
+.edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+.btn {
+  padding: 0.4rem 0.8rem;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.btn-secondary {
+  background: rgba(255, 255, 255, 0.1);
+  color: #a5b4fc;
+}
+.btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+.btn-primary {
+  background: #7c3aed;
+  color: white;
+}
+.btn-primary:hover {
+  background: #6d28d9;
+}
+.btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+@media (max-width: 600px) {
+  .top-bar {
+    flex-wrap: wrap;
+  }
+  .breadcrumbs {
+    order: 3;
+    width: 100%;
+    margin-top: 0.25rem;
+  }
+  .inner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  .edit-btn {
+    margin-left: 0;
+    margin-top: 0.5rem;
+  }
+  .edit-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .edit-field {
+    width: 100%;
+  }
+  .edit-field input {
+    width: 100%;
+  }
+}
+</style><div class="banner" data-archive-id="00000000-0000-0000-0000-000000000000"><div class="top-bar"><a class="home-btn" href="/" title="Archive Index"><svg width="14" height="14" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></a><nav class="breadcrumbs"><a class="breadcrumb-link" href="/">archive</a><span class="breadcrumb-sep"> / </span><a class="breadcrumb-link" href="/archive/example.com/">example.com</a><span class="breadcrumb-sep"> / </span><span class="breadcrumb-current">test.html</span></nav><div class="top-actions"><a class="action-btn reimport-btn" href="https://example.com/test" target="_blank" rel="noopener" title="Visit the original page to re-import with updated content">Visit to re-import</a></div></div><div class="inner"><span class="badge"><svg width="12" height="12" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5v-2h14v2zm0-4H5v-2h14v2z"/></svg>Archived</span><div class="row"><span class="label">Saved:</span><time class="value" datetime="2024-01-15T10:30:00+00:00" data-webarc-time="true">Jan 15, 2024 at 10:30 AM UTC</time></div><div class="row"><span class="label">Source:</span><a class="link" href="https://example.com/test" target="_blank" rel="noopener">https://example.com/test</a></div><div class="row tags-row" data-tags-row="true"><span class="label">Tags:</span><div class="tags"><span class="tag-badge">test</span></div></div><button class="edit-btn" data-edit-btn="true" title="Edit metadata">Edit</button></div><div class="edit-panel" data-edit-panel="true" style="display:none"><div class="edit-form"><div class="edit-field"><label for="edit-title">Title</label><input id="edit-title" type="text" value="Test Page"></div><div class="edit-field"><label for="edit-tags">Tags</label><input id="edit-tags" type="text" placeholder="comma-separated" value="test"></div><div class="edit-field edit-field-notes"><label for="edit-notes">Notes</label><input id="edit-notes" type="text" value=""></div><div class="edit-actions"><button class="btn btn-secondary" data-cancel-btn="true">Cancel</button><button class="btn btn-primary" data-save-btn="true">Save</button></div></div></div></div><script data-webarc-keep type="application/json" id="__webarc_metadata">{"id":"00000000-0000-0000-0000-000000000000","title":"Test Page","notes":"","tags":["test"]}<\/script>`;
+
+  // Format timestamp in local timezone
+  var el = shadow.querySelector('time[data-webarc-time]');
+  if (el && el.dateTime) {
+    var d = new Date(el.dateTime);
+    if (!isNaN(d)) {
+      var opts = { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' };
+      el.textContent = d.toLocaleString(undefined, opts);
+    }
+  }
+
+  // Inline edit panel functionality
+  var editPanel = shadow.querySelector('[data-edit-panel]');
+  var editBtn = shadow.querySelector('[data-edit-btn]');
+  var cancelBtn = shadow.querySelector('[data-cancel-btn]');
+  var saveBtn = shadow.querySelector('[data-save-btn]');
+  var banner = shadow.querySelector('.banner');
+  var archiveId = banner ? banner.getAttribute('data-archive-id') : null;
+
+  function openEditPanel() {
+    if (editPanel) {
+      editPanel.style.display = 'block';
+      editBtn.style.display = 'none';
+      var titleInput = shadow.querySelector('#edit-title');
+      if (titleInput) titleInput.focus();
+    }
+  }
+
+  function closeEditPanel() {
+    if (editPanel) {
+      editPanel.style.display = 'none';
+      editBtn.style.display = '';
+    }
+  }
+
+  if (editBtn) {
+    editBtn.addEventListener('click', openEditPanel);
+  }
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', closeEditPanel);
+  }
+
+  // Save functionality
+  if (saveBtn && archiveId) {
+    saveBtn.addEventListener('click', function() {
+      var titleInput = shadow.querySelector('#edit-title');
+      var tagsInput = shadow.querySelector('#edit-tags');
+      var notesInput = shadow.querySelector('#edit-notes');
+
+      var title = titleInput ? titleInput.value.trim() : '';
+      var tagsStr = tagsInput ? tagsInput.value : '';
+      var notes = notesInput ? notesInput.value.trim() : '';
+
+      var tags = tagsStr.split(',').map(function(t) { return t.trim(); }).filter(function(t) { return t.length > 0; });
+
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Saving...';
+
+      fetch('/api/archive/' + archiveId, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: title, tags: tags, notes: notes })
+      })
+      .then(function(res) {
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert('Failed to save changes');
+        }
+      })
+      .catch(function(err) {
+        alert('Error saving: ' + err.message);
+      })
+      .finally(function() {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Save';
+      });
+    });
+  }
+})();
+</script><p>Content</p></body></html>

@@ -1,14 +1,1187 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
 
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Web Archive</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%237c3aed'%3E%3Cpath d='M20 6h-8l-2-2H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-1 12H5v-2h14v2zm0-4H5v-2h14v2z'/%3E%3C/svg%3E" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #0b1020;
+      --panel: #0f1733;
+      --text: #e6e9f2;
+      --muted: #aab2cf;
+      --line: #263055;
+      --link: #8ab4ff;
+      --linkHover: #b7d0ff;
+      --accent: #6366f1;
+      --accentHover: #818cf8;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+    }
+
+    .random-btn {
+      display: inline-block;
+      background: var(--accent);
+      color: white;
+      padding: 10px 24px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .random-btn:hover {
+      background: var(--accentHover);
+      text-decoration: none;
+      color: white;
+    }
+
+    .sections {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    .sections.three-columns {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    @media (max-width: 1024px) {
+      .sections.three-columns {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sections,
+      .sections.three-columns {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .section h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .archive-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .archive-item {
+      border-bottom: 1px solid rgba(38, 48, 85, 0.55);
+      padding: 10px 0;
+      position: relative;
+    }
+
+    .archive-item:last-child {
+      border-bottom: none;
+    }
+
+    .archive-item a.archive-link {
+      color: var(--link);
+      text-decoration: none;
+      font-size: 13px;
+      display: block;
+      word-break: break-word;
+    }
+
+    .archive-item a.archive-link:hover {
+      color: var(--linkHover);
+      text-decoration: underline;
+    }
+
+    .archive-meta {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .archive-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-action {
+      display: inline-block;
+      padding: 4px 10px;
+      font-size: 11px;
+      font-family: inherit;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-delete {
+      background: rgba(239, 68, 68, 0.15);
+      color: #f87171;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .btn-delete:hover {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-reimport {
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-reimport:hover {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(59, 130, 246, 0.5);
+      color: #93c5fd;
+    }
+
+    .project-form {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .project-select {
+      padding: 3px 6px;
+      font-size: 10px;
+      font-family: inherit;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 4px;
+      color: #86efac;
+      cursor: pointer;
+      max-width: 100px;
+    }
+
+    .project-select:focus {
+      outline: none;
+      border-color: rgba(34, 197, 94, 0.5);
+    }
+
+    .project-select option {
+      background: var(--panel);
+      color: var(--text);
+    }
+
+    .htmx-request.btn-action {
+      opacity: 0.5;
+      cursor: wait;
+    }
+
+    .empty-state {
+      color: var(--muted);
+      font-size: 13px;
+      font-style: italic;
+    }
+
+    .browse-link {
+      display: block;
+      text-align: center;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .browse-link a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .browse-link a:hover {
+      color: var(--linkHover);
+      text-decoration: underline;
+    }
+
+    /* Tags styles */
+    .tags-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .tags-section h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .tags-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      color: var(--link);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .tag:hover {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: rgba(99, 102, 241, 0.5);
+      color: var(--linkHover);
+    }
+
+    .tag.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: white;
+    }
+
+    .clear-filter {
+      display: inline-block;
+      color: var(--muted);
+      font-size: 12px;
+      margin-left: 8px;
+      text-decoration: none;
+    }
+
+    .clear-filter:hover {
+      color: var(--link);
+    }
+
+    .archive-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 6px;
+    }
+
+    .archive-tag {
+      display: inline-block;
+      background: rgba(99, 102, 241, 0.1);
+      color: var(--muted);
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      text-decoration: none;
+    }
+
+    .archive-tag:hover {
+      background: rgba(99, 102, 241, 0.2);
+      color: var(--link);
+    }
+
+    .archive-metadata {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+      align-items: center;
+    }
+
+    .archive-snippet {
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(124, 58, 237, 0.1);
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin: 4px 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .archive-snippet mark {
+      background: rgba(255, 200, 0, 0.35);
+      color: var(--text);
+      padding: 1px 3px;
+      border-radius: 2px;
+    }
+
+    .archive-notes {
+      font-size: 11px;
+      color: var(--muted);
+      font-style: italic;
+      max-width: 250px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .archive-project-badges {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+    }
+
+    .project-badge {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.4);
+      color: #86efac;
+      padding: 2px 6px;
+      border-radius: 3px;
+      font-size: 10px;
+      text-decoration: none;
+    }
+
+    .project-badge:hover {
+      background: rgba(34, 197, 94, 0.3);
+      color: #bbf7d0;
+    }
+
+    .archive-edit-form {
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    .edit-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: flex-end;
+    }
+
+    .edit-field {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .edit-field label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .edit-field input {
+      padding: 4px 8px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      min-width: 100px;
+    }
+
+    .edit-field input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .edit-field-notes {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .edit-field-notes input {
+      width: 100%;
+    }
+
+    .btn-edit {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+    }
+
+    .btn-edit:hover {
+      background: rgba(99, 102, 241, 0.25);
+    }
+
+    .btn-save {
+      background: rgba(34, 197, 94, 0.15);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .btn-save:hover {
+      background: rgba(34, 197, 94, 0.25);
+    }
+
+    .btn-cancel {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--muted);
+      border: 1px solid var(--line);
+    }
+
+    .btn-cancel:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .filter-notice {
+      background: rgba(99, 102, 241, 0.1);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-bottom: 24px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .filter-notice a {
+      color: var(--link);
+      text-decoration: none;
+    }
+
+    .filter-notice a:hover {
+      text-decoration: underline;
+    }
+
+    /* Projects styles */
+    .projects-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .projects-section h2 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .projects-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .project {
+      display: inline-block;
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      color: #86efac;
+      padding: 4px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+    }
+
+    .project:hover {
+      background: rgba(34, 197, 94, 0.25);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #bbf7d0;
+    }
+
+    .project.active {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: white;
+    }
+
+    /* Search and sort styles */
+    .search-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .search-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 14px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+    }
+
+    .sort-controls {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sort-controls label {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .sort-select {
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .sort-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    #search-results {
+      min-height: 50px;
+    }
+
+    .htmx-indicator {
+      display: none;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .htmx-request .htmx-indicator {
+      display: inline;
+    }
+
+    .search-wrapper {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .search-wrapper .search-input {
+      width: 100%;
+      padding-right: 36px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 18px;
+      padding: 4px 8px;
+      line-height: 1;
+      opacity: 0.7;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+
+    .search-clear:hover {
+      opacity: 1;
+      color: var(--link);
+    }
+
+    .section-nav {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .nav-arrow {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      background: rgba(99, 102, 241, 0.15);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: 4px;
+      color: var(--link);
+      text-decoration: none;
+      font-size: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .nav-arrow:hover {
+      background: rgba(99, 102, 241, 0.25);
+      border-color: rgba(99, 102, 241, 0.5);
+      color: var(--linkHover);
+    }
+
+    .nav-arrow.disabled {
+      opacity: 0.4;
+      pointer-events: none;
+    }
+
+    .all-archives-section {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 24px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .all-archives-section h2 {
+      margin: 0 0 14px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 16px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .pagination-info {
+      color: var(--muted);
+      font-size: 12px;
+    }
+  </style>
+  <script src="https://unpkg.com/htmx.org@1.9.10"></script>
 </head>
 
 <body>
-  <h1>TODO</h1>
-  <p>TODO TODO TODO</p>
+  <div class="container">
+    <header>
+      <h1>Web Archive</h1>
+      <p class="subtitle">Your local collection of saved web pages</p>
+    </header>
+
+    <div class="search-section">
+      <div class="search-row">
+        <div class="search-wrapper">
+          <input
+            type="text"
+            class="search-input"
+            name="q"
+            id="search-input"
+            placeholder="Search... (url:, tag:, title:, notes:, content:)"
+            value="{{ search_query }}"
+            hx-get="/search"
+            hx-trigger="keyup changed delay:300ms"
+            hx-target="#search-results"
+            hx-indicator=".htmx-indicator"
+          />
+          <button type="button" id="search-clear-btn" class="search-clear" onclick="document.getElementById('search-input').value=''; window.location.href='/';" title="Clear search" style="display: {% if search_query.is_empty() %}none{% else %}block{% endif %};">&times;</button>
+        </div>
+        <div class="sort-controls">
+          <label>Sort:</label>
+          <select class="sort-select" onchange="window.location.href='/?sort='+this.value+'&order={{ sort_order }}'">
+            <option value="created_at" {% if sort_by == "created_at" %}selected{% endif %}>Date saved</option>
+            <option value="title" {% if sort_by == "title" %}selected{% endif %}>Title</option>
+            <option value="last_accessed" {% if sort_by == "last_accessed" %}selected{% endif %}>Last accessed</option>
+            <option value="last_modified" {% if sort_by == "last_modified" %}selected{% endif %}>Last modified</option>
+          </select>
+          <select class="sort-select" onchange="window.location.href='/?sort={{ sort_by }}&order='+this.value">
+            <option value="desc" {% if sort_order == "desc" %}selected{% endif %}>Newest first</option>
+            <option value="asc" {% if sort_order == "asc" %}selected{% endif %}>Oldest first</option>
+          </select>
+        </div>
+        <span class="htmx-indicator">Searching...</span>
+      </div>
+    </div>
+
+    {% if !all_projects.is_empty() %}
+    <div class="projects-section">
+      <h2>Projects</h2>
+      <div class="projects-list">
+        {% for project in all_projects %}
+        <a href="/?project={{ project.id }}" class="project{% match active_project %}{% when Some with (ap) %}{% if ap.id == project.id %} active{% endif %}{% when None %}{% endmatch %}" title="{{ project.description.as_deref().unwrap_or("") }}">{{ project.name }}</a>
+        {% endfor %}
+        {% if active_project.is_some() %}
+        <a href="/" class="clear-filter">× Clear filter</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if !all_tags.is_empty() %}
+    <div class="tags-section">
+      <h2>Filter by Tags</h2>
+      <div class="tags-list">
+        {% for tag in all_tags %}
+        <a href="/?tags={{ tag }}" class="tag{% if active_tags.contains(tag) %} active{% endif %}">{{ tag }}</a>
+        {% endfor %}
+        {% if !active_tags.is_empty() %}
+        <a href="/" class="clear-filter">× Clear filter</a>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+
+    {% if active_project.is_some() %}
+    <div class="filter-notice">
+      Showing archives in project: <strong>{{ active_project.as_ref().unwrap().name }}</strong>
+      <a href="/">Clear filter</a>
+    </div>
+    {% endif %}
+
+    {% if !active_tags.is_empty() %}
+    <div class="filter-notice">
+      Showing archives tagged with: <strong>{{ active_tags.join(", ") }}</strong>
+      <a href="/">Clear filter</a>
+    </div>
+    {% endif %}
+
+    {% if !search_query.is_empty() %}
+    <div class="filter-notice">
+      Search results for: <strong>{{ search_query }}</strong>
+      <a href="/">Clear search</a>
+    </div>
+    {% endif %}
+
+    <div id="search-results"></div>
+
+    <div class="sections{% if !most_viewed_archives.is_empty() %} three-columns{% endif %}">
+      <div class="section">
+        <h2>Latest Archives</h2>
+        {% if recent_archives.is_empty() %}
+        <p class="empty-state">No pages archived yet</p>
+        {% else %}
+        <ul class="archive-list">
+          {% for archive in recent_archives %}
+          <li class="archive-item" id="archive-{{ archive.id }}">
+            <a href="/archive/{{ archive.path }}" class="archive-link">{{ archive.title }}</a>
+            {% if archive.snippet.is_some() %}
+            <div class="archive-snippet">{{ archive.snippet.as_ref().unwrap()|safe }}</div>
+            {% endif %}
+            <div class="archive-meta">{{ archive.saved_at }}</div>
+            <div class="archive-metadata" id="metadata-{{ archive.id }}">
+              {% if !archive.tags.is_empty() %}
+              <div class="archive-tags">
+                {% for tag in archive.tags %}
+                <a href="/?tags={{ tag }}" class="archive-tag">{{ tag }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if !archive.projects.is_empty() %}
+              <div class="archive-project-badges">
+                {% for project in archive.projects %}
+                <a href="/?project={{ project.id }}" class="project-badge">{{ project.name }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if archive.notes.is_some() %}
+              <span class="archive-notes" title="{{ archive.notes.as_ref().unwrap() }}">{{ archive.notes.as_ref().unwrap() }}</span>
+              {% endif %}
+            </div>
+            <div class="archive-edit-form" id="edit-form-{{ archive.id }}" style="display: none;">
+              <div class="edit-row">
+                <div class="edit-field">
+                  <label>Title</label>
+                  <input type="text" id="edit-title-{{ archive.id }}" value="{{ archive.title }}" />
+                </div>
+                <div class="edit-field">
+                  <label>Tags</label>
+                  <input type="text" id="edit-tags-{{ archive.id }}" value="{{ archive.tags.join(", ") }}" placeholder="comma-separated" />
+                </div>
+                <div class="edit-field edit-field-notes">
+                  <label>Notes</label>
+                  <input type="text" id="edit-notes-{{ archive.id }}" value="{{ archive.notes.as_deref().unwrap_or("") }}" />
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <button type="button" class="btn-action btn-cancel" onclick="hideEditForm('{{ archive.id }}')">Cancel</button>
+                  <button type="button" class="btn-action btn-save" onclick="saveMetadata('{{ archive.id }}')">Save</button>
+                </div>
+              </div>
+            </div>
+            <div class="archive-actions">
+              <button class="btn-action btn-edit" onclick="showEditForm('{{ archive.id }}')">Edit</button>
+              {% if !all_projects.is_empty() %}
+              <form class="project-form" action="/api/archive/{{ archive.id }}/project" method="post">
+                <select class="project-select" name="project_id" onchange="this.form.submit()" title="Add to project">
+                  <option value="">+ Project</option>
+                  {% for project in all_projects %}
+                  <option value="{{ project.id }}">{{ project.name }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              {% endif %}
+              <button class="btn-action btn-delete"
+                      hx-post="/api/archive/{{ archive.id }}/delete"
+                      hx-confirm="Are you sure you want to delete this archive?"
+                      hx-target="#archive-{{ archive.id }}"
+                      hx-swap="outerHTML">
+                Remove
+              </button>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="section-nav">
+          <a href="?page_latest={{ page_latest - 1 }}{% if page_viewed > 1 %}&page_viewed={{ page_viewed }}{% endif %}{% if page_forgotten > 1 %}&page_forgotten={{ page_forgotten }}{% endif %}" class="nav-arrow{% if page_latest <= 1 %} disabled{% endif %}">Prev</a>
+          <a href="?page_latest={{ page_latest + 1 }}{% if page_viewed > 1 %}&page_viewed={{ page_viewed }}{% endif %}{% if page_forgotten > 1 %}&page_forgotten={{ page_forgotten }}{% endif %}" class="nav-arrow{% if (page_latest * 3) >= total_archives %} disabled{% endif %}">Next</a>
+        </div>
+        {% endif %}
+      </div>
+
+      {% if !most_viewed_archives.is_empty() %}
+      <div class="section">
+        <h2>Most Viewed</h2>
+        <ul class="archive-list">
+          {% for archive in most_viewed_archives %}
+          <li class="archive-item" id="archive-mv-{{ archive.id }}">
+            <a href="/archive/{{ archive.path }}" class="archive-link">{{ archive.title }}</a>
+            <div class="archive-meta">{{ archive.saved_at }}</div>
+            <div class="archive-metadata" id="metadata-mv-{{ archive.id }}">
+              {% if !archive.tags.is_empty() %}
+              <div class="archive-tags">
+                {% for tag in archive.tags %}
+                <a href="/?tags={{ tag }}" class="archive-tag">{{ tag }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if !archive.projects.is_empty() %}
+              <div class="archive-project-badges">
+                {% for project in archive.projects %}
+                <a href="/?project={{ project.id }}" class="project-badge">{{ project.name }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if archive.notes.is_some() %}
+              <span class="archive-notes" title="{{ archive.notes.as_ref().unwrap() }}">{{ archive.notes.as_ref().unwrap() }}</span>
+              {% endif %}
+            </div>
+            <div class="archive-edit-form" id="edit-form-mv-{{ archive.id }}" style="display: none;">
+              <div class="edit-row">
+                <div class="edit-field">
+                  <label>Title</label>
+                  <input type="text" id="edit-title-mv-{{ archive.id }}" value="{{ archive.title }}" />
+                </div>
+                <div class="edit-field">
+                  <label>Tags</label>
+                  <input type="text" id="edit-tags-mv-{{ archive.id }}" value="{{ archive.tags.join(", ") }}" placeholder="comma-separated" />
+                </div>
+                <div class="edit-field edit-field-notes">
+                  <label>Notes</label>
+                  <input type="text" id="edit-notes-mv-{{ archive.id }}" value="{{ archive.notes.as_deref().unwrap_or("") }}" />
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <button type="button" class="btn-action btn-cancel" onclick="hideEditForm('mv-{{ archive.id }}')">Cancel</button>
+                  <button type="button" class="btn-action btn-save" onclick="saveMetadata('{{ archive.id }}', 'mv-{{ archive.id }}')">Save</button>
+                </div>
+              </div>
+            </div>
+            <div class="archive-actions">
+              <button class="btn-action btn-edit" onclick="showEditForm('mv-{{ archive.id }}')">Edit</button>
+              {% if !all_projects.is_empty() %}
+              <form class="project-form" action="/api/archive/{{ archive.id }}/project" method="post">
+                <select class="project-select" name="project_id" onchange="this.form.submit()" title="Add to project">
+                  <option value="">+ Project</option>
+                  {% for project in all_projects %}
+                  <option value="{{ project.id }}">{{ project.name }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              {% endif %}
+              <button class="btn-action btn-delete"
+                      hx-post="/api/archive/{{ archive.id }}/delete"
+                      hx-confirm="Are you sure you want to delete this archive?"
+                      hx-target="#archive-mv-{{ archive.id }}"
+                      hx-swap="outerHTML">
+                Remove
+              </button>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="section-nav">
+          <a href="?page_viewed={{ page_viewed - 1 }}{% if page_latest > 1 %}&page_latest={{ page_latest }}{% endif %}{% if page_forgotten > 1 %}&page_forgotten={{ page_forgotten }}{% endif %}" class="nav-arrow{% if page_viewed <= 1 %} disabled{% endif %}">Prev</a>
+          <a href="?page_viewed={{ page_viewed + 1 }}{% if page_latest > 1 %}&page_latest={{ page_latest }}{% endif %}{% if page_forgotten > 1 %}&page_forgotten={{ page_forgotten }}{% endif %}" class="nav-arrow{% if (page_viewed * 3) >= total_most_viewed %} disabled{% endif %}">Next</a>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="section">
+        <h2>Forgotten Pages</h2>
+        {% if forgotten_archives.is_empty() %}
+        <p class="empty-state">No pages archived yet</p>
+        {% else %}
+        <ul class="archive-list">
+          {% for archive in forgotten_archives %}
+          <li class="archive-item" id="archive-fg-{{ archive.id }}">
+            <a href="/archive/{{ archive.path }}" class="archive-link">{{ archive.title }}</a>
+            <div class="archive-meta">{{ archive.saved_at }}</div>
+            <div class="archive-metadata" id="metadata-fg-{{ archive.id }}">
+              {% if !archive.tags.is_empty() %}
+              <div class="archive-tags">
+                {% for tag in archive.tags %}
+                <a href="/?tags={{ tag }}" class="archive-tag">{{ tag }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if !archive.projects.is_empty() %}
+              <div class="archive-project-badges">
+                {% for project in archive.projects %}
+                <a href="/?project={{ project.id }}" class="project-badge">{{ project.name }}</a>
+                {% endfor %}
+              </div>
+              {% endif %}
+              {% if archive.notes.is_some() %}
+              <span class="archive-notes" title="{{ archive.notes.as_ref().unwrap() }}">{{ archive.notes.as_ref().unwrap() }}</span>
+              {% endif %}
+            </div>
+            <div class="archive-edit-form" id="edit-form-fg-{{ archive.id }}" style="display: none;">
+              <div class="edit-row">
+                <div class="edit-field">
+                  <label>Title</label>
+                  <input type="text" id="edit-title-fg-{{ archive.id }}" value="{{ archive.title }}" />
+                </div>
+                <div class="edit-field">
+                  <label>Tags</label>
+                  <input type="text" id="edit-tags-fg-{{ archive.id }}" value="{{ archive.tags.join(", ") }}" placeholder="comma-separated" />
+                </div>
+                <div class="edit-field edit-field-notes">
+                  <label>Notes</label>
+                  <input type="text" id="edit-notes-fg-{{ archive.id }}" value="{{ archive.notes.as_deref().unwrap_or("") }}" />
+                </div>
+                <div style="display: flex; gap: 4px;">
+                  <button type="button" class="btn-action btn-cancel" onclick="hideEditForm('fg-{{ archive.id }}')">Cancel</button>
+                  <button type="button" class="btn-action btn-save" onclick="saveMetadata('{{ archive.id }}', 'fg-{{ archive.id }}')">Save</button>
+                </div>
+              </div>
+            </div>
+            <div class="archive-actions">
+              <button class="btn-action btn-edit" onclick="showEditForm('fg-{{ archive.id }}')">Edit</button>
+              {% if !all_projects.is_empty() %}
+              <form class="project-form" action="/api/archive/{{ archive.id }}/project" method="post">
+                <select class="project-select" name="project_id" onchange="this.form.submit()" title="Add to project">
+                  <option value="">+ Project</option>
+                  {% for project in all_projects %}
+                  <option value="{{ project.id }}">{{ project.name }}</option>
+                  {% endfor %}
+                </select>
+              </form>
+              {% endif %}
+              <button class="btn-action btn-delete"
+                      hx-post="/api/archive/{{ archive.id }}/delete"
+                      hx-confirm="Are you sure you want to delete this archive?"
+                      hx-target="#archive-fg-{{ archive.id }}"
+                      hx-swap="outerHTML">
+                Remove
+              </button>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        <div class="section-nav">
+          <a href="?page_forgotten={{ page_forgotten - 1 }}{% if page_latest > 1 %}&page_latest={{ page_latest }}{% endif %}{% if page_viewed > 1 %}&page_viewed={{ page_viewed }}{% endif %}" class="nav-arrow{% if page_forgotten <= 1 %} disabled{% endif %}">Prev</a>
+          <a href="?page_forgotten={{ page_forgotten + 1 }}{% if page_latest > 1 %}&page_latest={{ page_latest }}{% endif %}{% if page_viewed > 1 %}&page_viewed={{ page_viewed }}{% endif %}" class="nav-arrow{% if (page_forgotten * 3) >= total_archives %} disabled{% endif %}">Next</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    {% if total_archives > 0 %}
+    <div class="all-archives-section">
+      <h2>All Archives</h2>
+      {% if all_archives.is_empty() %}
+      <p class="empty-state">No archives on this page</p>
+      {% else %}
+      <ul class="archive-list">
+        {% for archive in all_archives %}
+        <li class="archive-item" id="archive-all-{{ archive.id }}">
+          <a href="/archive/{{ archive.path }}" class="archive-link">{{ archive.title }}</a>
+          <div class="archive-meta">{{ archive.saved_at }}</div>
+          <div class="archive-metadata" id="metadata-all-{{ archive.id }}">
+            {% if !archive.tags.is_empty() %}
+            <div class="archive-tags">
+              {% for tag in archive.tags %}
+              <a href="/?tags={{ tag }}" class="archive-tag">{{ tag }}</a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if !archive.projects.is_empty() %}
+            <div class="archive-project-badges">
+              {% for project in archive.projects %}
+              <a href="/?project={{ project.id }}" class="project-badge">{{ project.name }}</a>
+              {% endfor %}
+            </div>
+            {% endif %}
+            {% if archive.notes.is_some() %}
+            <span class="archive-notes" title="{{ archive.notes.as_ref().unwrap() }}">{{ archive.notes.as_ref().unwrap() }}</span>
+            {% endif %}
+          </div>
+          <div class="archive-edit-form" id="edit-form-all-{{ archive.id }}" style="display: none;">
+            <div class="edit-row">
+              <div class="edit-field">
+                <label>Title</label>
+                <input type="text" id="edit-title-all-{{ archive.id }}" value="{{ archive.title }}" />
+              </div>
+              <div class="edit-field">
+                <label>Tags</label>
+                <input type="text" id="edit-tags-all-{{ archive.id }}" value="{{ archive.tags.join(", ") }}" placeholder="comma-separated" />
+              </div>
+              <div class="edit-field edit-field-notes">
+                <label>Notes</label>
+                <input type="text" id="edit-notes-all-{{ archive.id }}" value="{{ archive.notes.as_deref().unwrap_or("") }}" />
+              </div>
+              <div style="display: flex; gap: 4px;">
+                <button type="button" class="btn-action btn-cancel" onclick="hideEditForm('all-{{ archive.id }}')">Cancel</button>
+                <button type="button" class="btn-action btn-save" onclick="saveMetadata('{{ archive.id }}', 'all-{{ archive.id }}')">Save</button>
+              </div>
+            </div>
+          </div>
+          <div class="archive-actions">
+            <button class="btn-action btn-edit" onclick="showEditForm('all-{{ archive.id }}')">Edit</button>
+            {% if !all_projects.is_empty() %}
+            <form class="project-form" action="/api/archive/{{ archive.id }}/project" method="post">
+              <select class="project-select" name="project_id" onchange="this.form.submit()" title="Add to project">
+                <option value="">+ Project</option>
+                {% for project in all_projects %}
+                <option value="{{ project.id }}">{{ project.name }}</option>
+                {% endfor %}
+              </select>
+            </form>
+            {% endif %}
+            <button class="btn-action btn-delete"
+                    hx-post="/api/archive/{{ archive.id }}/delete"
+                    hx-confirm="Are you sure you want to delete this archive?"
+                    hx-target="#archive-all-{{ archive.id }}"
+                    hx-swap="outerHTML">
+              Remove
+            </button>
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+      <div class="pagination">
+        <a href="?page_all={{ page_all - 1 }}" class="nav-arrow{% if page_all <= 1 %} disabled{% endif %}">Previous</a>
+        <span class="pagination-info">Page {{ page_all }} of {{ total_pages_all }}</span>
+        <a href="?page_all={{ page_all + 1 }}" class="nav-arrow{% if page_all >= total_pages_all %} disabled{% endif %}">Next</a>
+      </div>
+    </div>
+    {% endif %}
+
+    <p class="browse-link">
+      <a href="/archive/">Browse all archives</a> · <a href="/projects/manage">Manage Projects</a> · <a href="/random">Random Page</a>
+    </p>
+  </div>
+
+  <script>
+    // Toggle search clear button visibility based on input value
+    function updateSearchClearButton() {
+      const input = document.getElementById('search-input');
+      const btn = document.getElementById('search-clear-btn');
+      if (input && btn) {
+        btn.style.display = input.value.trim() ? 'block' : 'none';
+      }
+    }
+
+    // Initialize on page load and attach event listener
+    document.addEventListener('DOMContentLoaded', function() {
+      updateSearchClearButton(); // Set initial state
+      document.getElementById('search-input').addEventListener('input', updateSearchClearButton);
+    });
+
+    function showEditForm(id) {
+      document.getElementById('edit-form-' + id).style.display = 'block';
+      document.getElementById('metadata-' + id).style.display = 'none';
+    }
+
+    function hideEditForm(id) {
+      document.getElementById('edit-form-' + id).style.display = 'none';
+      document.getElementById('metadata-' + id).style.display = 'flex';
+    }
+
+    function saveMetadata(archiveId, elementId) {
+      // elementId is the DOM element suffix (may have prefix like 'mv-' or 'fg-')
+      // archiveId is the actual archive UUID for the API
+      const id = elementId || archiveId;
+      const title = document.getElementById('edit-title-' + id).value.trim();
+      const tagsStr = document.getElementById('edit-tags-' + id).value;
+      const notes = document.getElementById('edit-notes-' + id).value.trim();
+
+      const tags = tagsStr.split(',').map(t => t.trim()).filter(t => t.length > 0);
+
+      fetch('/api/archive/' + archiveId, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, tags, notes: notes || null })
+      })
+      .then(res => {
+        if (res.ok) {
+          window.location.reload();
+        } else {
+          alert('Failed to save changes');
+        }
+      })
+      .catch(err => {
+        alert('Error: ' + err.message);
+      });
+    }
+  </script>
 </body>
 
 </html>
